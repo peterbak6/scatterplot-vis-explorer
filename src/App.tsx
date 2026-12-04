@@ -3,8 +3,9 @@ import {loadDataset, loadManifest} from './core/data/load.ts';
 import type {DatasetEntry} from './core/data/manifest.ts';
 import type {Table} from './core/data/types.ts';
 import {Tooltip} from './core/ui/Tooltip.tsx';
+import {asHighlight, EMPTY, type Selection} from './core/encoding/selection.ts';
 import {ScatterControls} from './charts/scatterplot/ScatterControls.tsx';
-import {legendEntries, ScatterLegends} from './charts/scatterplot/ScatterLegends.tsx';
+import {ScatterLegends} from './charts/scatterplot/ScatterLegends.tsx';
 import {ScatterplotView, type Hover} from './charts/scatterplot/ScatterplotView.tsx';
 import {DEFAULT_SETTINGS, resolve, type ScatterSettings} from './charts/scatterplot/spec.ts';
 import {describe, tooltipContent} from './charts/scatterplot/tooltip.ts';
@@ -68,11 +69,10 @@ function Explorer({table, entry, s, setS}: {table: Table; entry: DatasetEntry; s
   const onDensity = useCallback((n: number) => setMaxCount(n), []);
 
   // Legend click highlights one entry; cleared whenever the colour meaning changes.
-  const entries = legendEntries(state, r);
-  const [active, setActive] = useState<number | null>(null);
+  const [selected, setSelected] = useState<Selection>(EMPTY);
   const colorKey = `${e.colorSource}|${e.color}|${e.palette}|${state.clusters?.clusters.length ?? 0}`;
-  useEffect(() => setActive(null), [colorKey]);
-  const highlight = useMemo(() => (active != null && entries[active] ? new Set([entries[active].code]) : null), [active, entries]);
+  useEffect(() => setSelected(EMPTY), [colorKey]);
+  const highlight = useMemo(() => asHighlight(selected), [selected]);
 
   const resetKey = `${e.x}|${e.y}|${e.xScale}|${e.yScale}|${e.facet}|${width}`;
   const {title, subtitle} = describe(state, r, table);
@@ -95,8 +95,8 @@ function Explorer({table, entry, s, setS}: {table: Table; entry: DatasetEntry; s
             <ScatterplotView width={width} state={state} resolved={r} highlight={highlight} resetKey={resetKey} hover={hover} onHover={onHover} onDensity={onDensity} />
             {tip && hover && <Tooltip x={hover.x} y={hover.y} hostWidth={width} hostHeight={height} title={tip.title} rows={tip.rows} footer={tip.footer} />}
           </div>
-          <ScatterLegends state={state} r={r} active={active} onToggle={setActive} maxCount={maxCount} />
-          <p className="chart-hint">Hover for values · Scroll to zoom, drag to pan, double-click to reset{e.facet ? ' (all panels together)' : ''} · Click a legend entry to highlight it</p>
+          <ScatterLegends state={state} r={r} selected={selected} onSelect={setSelected} maxCount={maxCount} />
+          <p className="chart-hint">Hover for values · Scroll to zoom, drag to pan, double-click to reset{e.facet ? ' (all panels together)' : ''} · Click legend entries to highlight them</p>
         </section>
         <footer>
           <span>{entry.description}{entry.source && <> · {entry.sourceUrl ? <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer">{entry.source}</a> : entry.source}</>}{entry.attribution && ` · ${entry.attribution}`}{entry.license && ` · ${entry.license}`}</span>

@@ -132,3 +132,6 @@ aside fieldset>.measure-select+fieldset{margin-top:6px}
 .cat-legend button.more{color:var(--accent);font-weight:600}
 .chart-host svg .panel-title{font-size:12px;font-weight:600;fill:#373335}
 .chart-host svg .panel-title tspan{font-weight:400;fill:#918b85;font-size:11px}
+.legend-clear{margin-left:10px;border:1px solid var(--accent);background:#fceee7;color:var(--accent);border-radius:12px;padding:2px 9px;font-size:10px;font-weight:600}
+.legend-clear:hover{background:#fff}
+.legend-help{margin-left:10px;font-size:10px}

@@ -1,6 +1,7 @@
 import {formatCount, formatNumber} from '../../core/encoding/format.ts';
 import {sizeLegendValues} from '../../core/encoding/scales.ts';
 import {cycle, MUTED} from '../../core/encoding/palettes.ts';
+import type {Selection} from '../../core/encoding/selection.ts';
 import {CategoryLegend, RampLegend, SizeLegend} from '../../core/ui/Legend.tsx';
 import type {Resolved} from './spec.ts';
 import type {ScatterState} from './useScatter.ts';
@@ -19,17 +20,17 @@ export function legendEntries(state: ScatterState, r: Resolved) {
   return [];
 }
 
-export function ScatterLegends({state, r, active, onToggle, maxCount}: {state: ScatterState; r: Resolved; active: number | null; onToggle: (i: number | null) => void; maxCount: number}) {
+export function ScatterLegends({state, r, selected, onSelect, maxCount}: {state: ScatterState; r: Resolved; selected: Selection; onSelect: (s: Selection) => void; maxCount: number}) {
   const {e} = r;
   const m = state.model;
   if (!m) return null;
   const entries = legendEntries(state, r);
   return (
     <div className="legends">
-      {e.colorSource === 'column' && m.color && <CategoryLegend title={m.color.col.label} entries={entries} missing={m.color.scale.missingCount} active={active} onToggle={onToggle} />}
+      {e.colorSource === 'column' && m.color && <CategoryLegend title={m.color.col.label} entries={entries} missing={m.color.scale.missingCount} selected={selected} onChange={onSelect} />}
       {e.colorSource === 'cluster' && state.clusters && (
         state.clusters.clusters.length
-          ? <CategoryLegend title="DBSCAN clusters" note={`${state.clusters.clusters.length} clusters · ${formatCount(state.clusters.noiseCount)} noise · colours repeat`} entries={entries} active={active} onToggle={onToggle} />
+          ? <CategoryLegend title="DBSCAN clusters" note={`${state.clusters.clusters.length} clusters · ${formatCount(state.clusters.noiseCount)} noise · colours repeat`} entries={entries} selected={selected} onChange={onSelect} />
           : <div className="legend"><div className="legend-title">DBSCAN</div><span className="reason">No clusters at this ε and minimum: increase ε or lower the minimum.</span></div>
       )}
       {e.colorSource === 'density' && maxCount > 0 && (

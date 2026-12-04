@@ -2,21 +2,38 @@ import * as d3 from 'd3';
 import {useState} from 'react';
 import type {CategoryEntry} from '../encoding/scales.ts';
 import {formatCount} from '../encoding/format.ts';
+import {EMPTY, toggle, type Selection} from '../encoding/selection.ts';
 
-/** Category swatches; long lists collapse to the first entries with a "show all" toggle. */
-export function CategoryLegend({title, entries, missing = 0, active, onToggle, collapseAt = 24, note}: {title: string; entries: CategoryEntry[]; missing?: number; active?: number | null; onToggle?: (i: number | null) => void; collapseAt?: number; note?: string}) {
+/**
+ * Category swatches. With `onChange`, clicking entries builds a multi-selection (highlight);
+ * long lists collapse to the first entries with a "show all" toggle.
+ */
+export function CategoryLegend({title, entries, missing = 0, selected = EMPTY, onChange, collapseAt = 24, note}: {
+  title: string; entries: CategoryEntry[]; missing?: number; selected?: Selection; onChange?: (next: Selection) => void; collapseAt?: number; note?: string;
+}) {
   const [open, setOpen] = useState(false);
   if (!entries.length) return null;
   const shown = open || entries.length <= collapseAt ? entries : entries.slice(0, collapseAt - 4);
+  const codes = entries.map(e => e.code);
+  const any = selected.size > 0;
   return (
     <div className="legend wide">
-      <div className="legend-title">{title} <span className="quiet">{note ?? `${entries.length} groups`}</span></div>
-      <div className="cat-legend">
-        {shown.map((c, i) => (
-          <button type="button" key={`${c.code}`} className={active == null ? '' : active === i ? 'on' : 'off'} onClick={onToggle ? () => onToggle(active === i ? null : i) : undefined} disabled={!onToggle}>
-            <i style={{background: c.color}} />{c.label} <small>{formatCount(c.count)}</small>
-          </button>
-        ))}
+      <div className="legend-title">
+        {title} <span className="quiet">{note ?? `${entries.length} groups`}</span>
+        {onChange && (any
+          ? <button type="button" className="legend-clear" onClick={() => onChange(EMPTY)}>{selected.size} selected · Clear</button>
+          : <span className="quiet legend-help">Click entries to highlight (multi-select)</span>)}
+      </div>
+      <div className="cat-legend" role="group" aria-label={`${title} highlight`}>
+        {shown.map(c => {
+          const on = selected.has(c.code);
+          return (
+            <button type="button" key={c.code} aria-pressed={onChange ? on : undefined} className={!any ? '' : on ? 'on' : 'off'}
+              onClick={onChange ? () => onChange(toggle(selected, c.code, codes)) : undefined} disabled={!onChange}>
+              <i style={{background: c.color}} />{c.label} <small>{formatCount(c.count)}</small>
+            </button>
+          );
+        })}
         {missing > 0 && <span className="missing"><i />Missing <small>{formatCount(missing)}</small></span>}
         {entries.length > collapseAt && <button type="button" className="more" onClick={() => setOpen(o => !o)}>{open ? 'Show fewer' : `+ ${entries.length - shown.length} more`}</button>}
       </div>

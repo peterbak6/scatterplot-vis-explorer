@@ -76,3 +76,14 @@ test('formatNumber', () => {
   assert.equal(formatNumber(1234567), '1.2M');
   assert.equal(formatNumber(0.12345), '0.123');
 });
+
+test('legend multi-select toggles groups; all selected collapses to none', async () => {
+  const {toggle, EMPTY, asHighlight} = await import('./selection.ts');
+  const all = [0, 1, 2];
+  let s = toggle(EMPTY, 0, all);
+  s = toggle(s, 2, all);
+  assert.deepEqual([...s].sort(), [0, 2]);
+  assert.deepEqual([...toggle(s, 0, all)], [2]);
+  assert.equal(toggle(s, 1, all).size, 0);
+  assert.equal(asHighlight(EMPTY), null);
+});
