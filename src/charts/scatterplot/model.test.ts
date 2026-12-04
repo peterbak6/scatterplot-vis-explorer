@@ -48,3 +48,14 @@ test('size draws large marks first', () => {
   const r = [...m.rows].map(i => m.radius[i]);
   assert.deepEqual(r, [...r].sort((a, b) => b - a));
 });
+
+test('facet accepts categories up to MAX_FACETS and explains larger ones', async () => {
+  const {channelChoices} = await import('../../core/encoding/channels.ts');
+  const {CHANNELS, MAX_FACETS} = await import('./spec.ts');
+  const t = inferTable(Array.from({length: 200}, (_, i) => ({x: String(i), y: String(i), few: `g${i % 4}`, many: `m${i % (MAX_FACETS + 1)}`})));
+  const ch = channelChoices(t, CHANNELS.facet);
+  assert.equal(ch.find(c => c.id === 'few')!.reason, '');
+  assert.match(ch.find(c => c.id === 'many')!.reason, /needs ≤ 64 groups/);
+  assert.equal(resolve(t, DEFAULT_SETTINGS).e.facet, null); // optional, never automatic
+  assert.equal(resolve(t, {...DEFAULT_SETTINGS, facet: 'few'}).e.facet, 'few');
+});

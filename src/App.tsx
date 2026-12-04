@@ -52,15 +52,16 @@ function Explorer({table, entry, s, setS}: {table: Table; entry: DatasetEntry; s
   const set = useCallback(<K extends keyof ScatterSettings>(k: K, v: ScatterSettings[K]) => setS(p => ({...p, [k]: v})), [setS]);
 
   const hostRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({w: 900, h: 600});
+  const [width, setWidth] = useState(900);
   useLayoutEffect(() => {
     const el = hostRef.current!;
-    const ro = new ResizeObserver(([en]) => { const w = Math.round(en.contentRect.width); setSize({w, h: Math.round(Math.max(380, Math.min(720, w * 0.62)))}); });
+    const ro = new ResizeObserver(([en]) => setWidth(Math.round(en.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  const state = useScatter(table, r, size.w, size.h);
+  const state = useScatter(table, r, width);
+  const height = state.layout.height;
   const [hover, setHover] = useState<Hover>(null);
   const onHover = useCallback((h: Hover) => setHover(h), []);
   const [maxCount, setMaxCount] = useState(0);
@@ -73,7 +74,7 @@ function Explorer({table, entry, s, setS}: {table: Table; entry: DatasetEntry; s
   useEffect(() => setActive(null), [colorKey]);
   const highlight = useMemo(() => (active != null && entries[active] ? new Set([entries[active].code]) : null), [active, entries]);
 
-  const resetKey = `${e.x}|${e.y}|${e.xScale}|${e.yScale}|${size.w}|${size.h}`;
+  const resetKey = `${e.x}|${e.y}|${e.xScale}|${e.yScale}|${e.facet}|${width}`;
   const {title, subtitle} = describe(state, r, table);
   const tip = hover && state.model ? tooltipContent(hover, table, state, r) : null;
 
@@ -90,12 +91,12 @@ function Explorer({table, entry, s, setS}: {table: Table; entry: DatasetEntry; s
             <div><h2>{title}</h2><p>{subtitle}</p></div>
             <span>{entry.title}</span>
           </div>
-          <div className="chart-host" ref={hostRef} style={{height: size.h}}>
-            <ScatterplotView width={size.w} height={size.h} state={state} resolved={r} highlight={highlight} resetKey={resetKey} hover={hover} onHover={onHover} onDensity={onDensity} />
-            {tip && hover && <Tooltip x={hover.x} y={hover.y} hostWidth={size.w} hostHeight={size.h} title={tip.title} rows={tip.rows} footer={tip.footer} />}
+          <div className="chart-host" ref={hostRef} style={{height}}>
+            <ScatterplotView width={width} state={state} resolved={r} highlight={highlight} resetKey={resetKey} hover={hover} onHover={onHover} onDensity={onDensity} />
+            {tip && hover && <Tooltip x={hover.x} y={hover.y} hostWidth={width} hostHeight={height} title={tip.title} rows={tip.rows} footer={tip.footer} />}
           </div>
           <ScatterLegends state={state} r={r} active={active} onToggle={setActive} maxCount={maxCount} />
-          <p className="chart-hint">Hover for values · Scroll to zoom, drag to pan, double-click to reset · Click a legend entry to highlight it</p>
+          <p className="chart-hint">Hover for values · Scroll to zoom, drag to pan, double-click to reset{e.facet ? ' (all panels together)' : ''} · Click a legend entry to highlight it</p>
         </section>
         <footer>
           <span>{entry.description}{entry.source && <> · {entry.sourceUrl ? <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer">{entry.source}</a> : entry.source}</>}{entry.attribution && ` · ${entry.attribution}`}{entry.license && ` · ${entry.license}`}</span>

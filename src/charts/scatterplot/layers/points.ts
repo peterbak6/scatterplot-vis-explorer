@@ -12,7 +12,8 @@ export const pointsLayer: Layer<Frame> = {
   id: 'points',
   draw(ctx, f) {
     clipToPlot(ctx, f);
-    const {rows, radius} = f.model;
+    const {radius} = f.model;
+    const rows = f.rows;
     const ox = f.plot.left + f.tx, oy = f.plot.top + f.ty;
     const x0 = f.plot.left, x1 = x0 + f.plot.width, y0 = f.plot.top, y1 = y0 + f.plot.height;
     ctx.lineWidth = 0.6;

@@ -1,5 +1,5 @@
 import type {HexGrid} from '../analytics/hexbin.ts';
-import type {Cluster} from '../analytics/dbscan.ts';
+import type {PanelCluster} from '../analytics/facets.ts';
 import type {ScatterModel} from '../model.ts';
 
 export interface PlotRect { left: number; top: number; width: number; height: number }
@@ -12,6 +12,9 @@ export interface Frame {
   tx: number;
   ty: number;
   model: ScatterModel;
+  /** Panel being drawn and its rows (draw order). */
+  panel: number;
+  rows: Uint32Array;
   bx: Float32Array;
   by: Float32Array;
   fills: string[];
@@ -22,7 +25,7 @@ export interface Frame {
   outline: boolean;
   hex: HexGrid | null;
   densityColor: ((count: number) => string) | null;
-  clusters: Cluster[] | null;
+  clusters: PanelCluster[] | null;
   hulls: ([number, number][] | null)[] | null;
   clusterColors: readonly string[];
 }

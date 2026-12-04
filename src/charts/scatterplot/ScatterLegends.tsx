@@ -11,7 +11,8 @@ export function legendEntries(state: ScatterState, r: Resolved) {
   const {e} = r;
   if (e.colorSource === 'column' && state.model?.color) return state.model.color.scale.entries;
   if (e.colorSource === 'cluster' && state.clusters) {
-    const entries = state.clusters.clusters.map((c, i) => ({label: `C${i + 1}`, color: cycle(state.clusterColors, i), count: c.size, code: i}));
+    const panelName = (p: number) => (state.facetLabel ? ` · ${state.facets[p]?.title}` : '');
+    const entries = state.clusters.clusters.map((c, i) => ({label: `C${i + 1}${panelName(c.panel)}`, color: cycle(state.clusterColors, i), count: c.size, code: i}));
     if (state.clusters.noiseCount) entries.push({label: 'Noise', color: MUTED, count: state.clusters.noiseCount, code: -1});
     return entries;
   }

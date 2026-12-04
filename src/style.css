@@ -130,3 +130,5 @@ aside fieldset>.measure-select+fieldset{margin-top:6px}
 .legend.wide{width:100%}
 .legend-title .quiet{font-weight:400;color:#918b85}
 .cat-legend button.more{color:var(--accent);font-weight:600}
+.chart-host svg .panel-title{font-size:12px;font-weight:600;fill:#373335}
+.chart-host svg .panel-title tspan{font-weight:400;fill:#918b85;font-size:11px}

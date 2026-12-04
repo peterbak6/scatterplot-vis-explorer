@@ -14,6 +14,7 @@
 | X, Y | numeric | dataset suggestion, else first numeric columns | Linear or Log; Log disabled when the column reaches 0 or below |
 | Color | categorical, or numeric with ≤ 12 distinct integers | dataset suggestion, else first categorical column with 2–12 groups | ColorBrewer qualitative palette chosen right under the column; colours repeat when categories outnumber them (legend highlight still isolates one category). Ordinal columns keep their declared order. Disabled for Heatmap and Clusters |
 | Size | non-negative numeric | Fixed | Area ∝ value (√ scale); large marks drawn first. Disabled for Heatmap |
+| Facet | categorical, or numeric with ≤ 12 distinct integers; ≤ 64 groups | None (never automatic) | Small multiples: one equally sized panel per category (missing values get their own panel), **shared axes**, linked zoom/pan, y axis on the first column. Works with every display: heatmap colour scale is shared across panels; DBSCAN runs within each panel (clusters are numbered across panels) |
 
 ## Display as
 - **Points** — canvas circles; radius and opacity sliders.

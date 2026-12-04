@@ -13,9 +13,10 @@ export const clusterLayer: Layer<Frame> = {
     ctx.font = '600 11px Inter, Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const plotted = f.model.rows.length;
+    const plotted = f.rows.length;
     const minLabelled = Math.max(10, plotted * 0.01);
     f.clusters.forEach((c, i) => {
+      if (c.panel !== f.panel) return;
       const color = cycle(f.clusterColors, i);
       if (f.highlight && !f.highlight.has(i)) return;
       const hull = f.hulls![i];

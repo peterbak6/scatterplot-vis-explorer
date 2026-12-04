@@ -28,6 +28,9 @@ export function ScatterControls({table, r, set}: {table: Table; r: Resolved; set
         {e.colorSource === 'column' && <div className="sub-palette"><Palettes kind="categorical" value={e.palette} onChange={v => set('palette', v)} /></div>}
       </ColumnSelect>
       <ColumnSelect title="Size" value={e.size} choices={channelChoices(table, CHANNELS.size)} noneLabel={CHANNELS.size.noneLabel} onChange={v => set('size', v)} disabled={why.get('size:')} />
+      <ColumnSelect title="Facet" value={e.facet} choices={channelChoices(table, CHANNELS.facet)} noneLabel={CHANNELS.facet.noneLabel} onChange={v => set('facet', v)}>
+        <span className="reason">{e.facet ? 'One panel per category, same axes in every panel.' : 'Small multiples by a categorical column.'}</span>
+      </ColumnSelect>
 
       <div className="eyebrow">DISPLAY AS</div>
       <Group title="" cards items={[['points', 'Points'], ['heatmap', 'Heatmap'], ['clusters', 'Clusters']]} value={e.display} onChange={v => set('display', v)} />

@@ -7,11 +7,16 @@ import type {Table} from '../../core/data/types.ts';
 export type Display = 'points' | 'heatmap' | 'clusters';
 export type CountScale = 'linear' | 'sqrt' | 'log';
 
+/** Most small-multiple panels offered (CWUR has 59 countries). */
+export const MAX_FACETS = 64;
+
 /** Channels the scatterplot exposes; the core decides which columns fit each one. */
 export const CHANNELS = {
   x: {id: 'x', label: 'X', accepts: ['quantitative']},
   y: {id: 'y', label: 'Y', accepts: ['quantitative']},
   color: {id: 'color', label: 'Color', accepts: ['categorical'], allowLowCardinality: true, optional: true, noneLabel: 'None'},
+  facet: {id: 'facet', label: 'Facet', accepts: ['categorical'], allowLowCardinality: true, optional: true, noneLabel: 'None',
+    check: c => { const n = categoryView(c)?.categories.length ?? 0; return n > MAX_FACETS ? `Facet needs ≤ ${MAX_FACETS} groups; ${c.label} has ${n}` : ''; }},
   size: {id: 'size', label: 'Size', accepts: ['quantitative'], optional: true, noneLabel: 'Fixed', check: c => (c.kind === 'quantitative' ? sizeReason(c) : '')},
 } satisfies Record<string, ChannelDef>;
 
@@ -23,6 +28,8 @@ export interface ScatterSettings {
   y?: string | null;
   color?: string | null;
   size?: string | null;
+  /** Small multiples: one panel per category, shared axes. */
+  facet?: string | null;
   xScale: ScaleType;
   yScale: ScaleType;
   display: Display;
@@ -47,7 +54,7 @@ export const DEFAULT_SETTINGS: ScatterSettings = {
 export type ColorSource = 'column' | 'cluster' | 'density' | 'none';
 
 export interface Resolved {
-  e: ScatterSettings & {x: string | null; y: string | null; color: string | null; size: string | null; colorSource: ColorSource};
+  e: ScatterSettings & {x: string | null; y: string | null; color: string | null; size: string | null; facet: string | null; colorSource: ColorSource};
   /** `key:value` → reason the choice is unavailable (key with empty value = the whole control). */
   why: Map<string, string>;
 }
@@ -74,6 +81,7 @@ export function resolve(table: Table, s: ScatterSettings, hints: Partial<Record<
   const colorHint = hints.color === undefined ? autoColor(table, [x, y]) : hints.color;
   const color = resolveChannel(table, CHANNELS.color, s.color, [colorHint]);
   const size = resolveChannel(table, CHANNELS.size, s.size, [hints.size ?? null]);
+  const facet = resolveChannel(table, CHANNELS.facet, s.facet, [hints.facet ?? null]);
 
   const xCol = x ? table.byId.get(x) : undefined, yCol = y ? table.byId.get(y) : undefined;
   let xScale = s.xScale, yScale = s.yScale;
@@ -91,5 +99,5 @@ export function resolve(table: Table, s: ScatterSettings, hints: Partial<Record<
   }
   if (colorSource !== 'column') why.set('palette:', why.get('color:') || 'Choose a Color column to use a palette.');
 
-  return {e: {...s, x, y, color, size, xScale, yScale, colorSource}, why};
+  return {e: {...s, x, y, color, size, facet, xScale, yScale, colorSource}, why};
 }

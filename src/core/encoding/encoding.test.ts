@@ -65,6 +65,12 @@ test('declared category order wins over frequency', () => {
   assert.deepEqual([...col.codes], [2, 1, 1, 0, 3]);
 });
 
+test('year-like integer columns format without separators', async () => {
+  const {formatterFor} = await import('./format.ts');
+  const t = inferTable([{y: '2012'}, {y: '2015'}, {n: '1500'}]);
+  assert.equal(formatterFor(t.byId.get('y')!)(2014), '2014');
+});
+
 test('formatNumber', () => {
   assert.equal(formatNumber(0), '0');
   assert.equal(formatNumber(1234567), '1.2M');
