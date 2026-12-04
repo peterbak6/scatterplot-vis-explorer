@@ -1,0 +1,230 @@
+[
+  {
+    "id": "cwur",
+    "title": "World university rankings · CWUR 2012–2015",
+    "status": "ready",
+    "file": "cwur.csv",
+    "format": "csv",
+    "description": "Center for World University Rankings (CWUR): 2,200 university-years, 2012–2015. Rank columns: 1 = best",
+    "source": "Kaggle · World University Rankings (mylesoneill)",
+    "label": "institution",
+    "note": "Broad impact was not measured in 2012–2013 (200 rows missing). Lower rank = better on every rank column.",
+    "columns": {
+      "institution": {
+        "hidden": true
+      },
+      "world_rank": {
+        "label": "World rank",
+        "unit": "rank"
+      },
+      "country": {
+        "label": "Country"
+      },
+      "national_rank": {
+        "label": "National rank",
+        "unit": "rank"
+      },
+      "quality_of_education": {
+        "label": "Quality of education",
+        "unit": "rank"
+      },
+      "alumni_employment": {
+        "label": "Alumni employment",
+        "unit": "rank"
+      },
+      "quality_of_faculty": {
+        "label": "Quality of faculty",
+        "unit": "rank"
+      },
+      "publications": {
+        "label": "Publications",
+        "unit": "rank"
+      },
+      "influence": {
+        "label": "Influence",
+        "unit": "rank"
+      },
+      "citations": {
+        "label": "Citations",
+        "unit": "rank"
+      },
+      "broad_impact": {
+        "label": "Broad impact",
+        "unit": "rank"
+      },
+      "patents": {
+        "label": "Patents",
+        "unit": "rank"
+      },
+      "score": {
+        "label": "Score"
+      },
+      "year": {
+        "label": "Year"
+      }
+    },
+    "defaults": {
+      "scatterplot": {
+        "x": "world_rank",
+        "y": "score",
+        "color": "year"
+      }
+    },
+    "sourceUrl": "https://www.kaggle.com/datasets/mylesoneill/world-university-rankings"
+  },
+  {
+    "id": "patients",
+    "title": "Patient health & lifestyle risk",
+    "status": "ready",
+    "file": "patients.csv",
+    "format": "csv",
+    "description": "Global patient health and lifestyle risk dataset: 10,000 patients, 22 countries, 2010–2024",
+    "source": "Kaggle · Global Patient Health Lifestyle Risk (strsheraz)",
+    "label": "patient_id",
+    "columns": {
+      "patient_id": {
+        "hidden": true
+      },
+      "year": {
+        "label": "Year"
+      },
+      "country": {
+        "label": "Country"
+      },
+      "age": {
+        "label": "Age",
+        "unit": "years"
+      },
+      "gender": {
+        "label": "Gender"
+      },
+      "height_cm": {
+        "label": "Height",
+        "unit": "cm"
+      },
+      "weight_kg": {
+        "label": "Weight",
+        "unit": "kg"
+      },
+      "bmi": {
+        "label": "BMI",
+        "unit": "kg/m²"
+      },
+      "smoking_status": {
+        "label": "Smoking",
+        "order": [
+          "never",
+          "former",
+          "current"
+        ]
+      },
+      "alcohol_consumption_level": {
+        "label": "Alcohol",
+        "order": [
+          "none",
+          "low",
+          "moderate",
+          "high"
+        ]
+      },
+      "physical_activity_level": {
+        "label": "Physical activity",
+        "order": [
+          "low",
+          "moderate",
+          "high"
+        ]
+      },
+      "diet_quality_score": {
+        "label": "Diet quality (1–10)"
+      },
+      "sleep_hours_per_day": {
+        "label": "Sleep",
+        "unit": "h/day"
+      },
+      "stress_level_score": {
+        "label": "Stress (1–10)"
+      },
+      "blood_pressure_systolic": {
+        "label": "Systolic BP",
+        "unit": "mmHg"
+      },
+      "blood_pressure_diastolic": {
+        "label": "Diastolic BP",
+        "unit": "mmHg"
+      },
+      "cholesterol_level_mg_dl": {
+        "label": "Cholesterol",
+        "unit": "mg/dL"
+      },
+      "glucose_level_mg_dl": {
+        "label": "Glucose",
+        "unit": "mg/dL"
+      },
+      "heart_rate_bpm": {
+        "label": "Heart rate",
+        "unit": "bpm"
+      },
+      "family_history_disease": {
+        "label": "Family history",
+        "order": [
+          "no",
+          "yes"
+        ]
+      },
+      "diabetes_risk_score": {
+        "label": "Diabetes risk"
+      },
+      "cardiovascular_risk_score": {
+        "label": "Cardiovascular risk"
+      },
+      "obesity_risk_score": {
+        "label": "Obesity risk"
+      },
+      "mental_health_score": {
+        "label": "Mental health"
+      },
+      "hospital_visits_per_year": {
+        "label": "Hospital visits / year"
+      },
+      "medication_usage": {
+        "label": "Medication",
+        "order": [
+          "none",
+          "occasional",
+          "regular"
+        ]
+      },
+      "healthcare_cost_usd": {
+        "label": "Healthcare cost",
+        "unit": "USD"
+      },
+      "insurance_status": {
+        "label": "Insurance",
+        "order": [
+          "uninsured",
+          "partial",
+          "insured"
+        ]
+      },
+      "urban_or_rural": {
+        "label": "Urban / rural"
+      },
+      "life_expectancy_estimate": {
+        "label": "Life expectancy estimate",
+        "unit": "years"
+      },
+      "mortality_risk_score": {
+        "label": "Mortality risk"
+      }
+    },
+    "defaults": {
+      "scatterplot": {
+        "x": "age",
+        "y": "cardiovascular_risk_score",
+        "color": "smoking_status"
+      }
+    },
+    "sourceUrl": "https://www.kaggle.com/datasets/strsheraz/global-patient-health-lifestyle-risk"
+  }
+]
