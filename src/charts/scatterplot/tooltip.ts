@@ -12,7 +12,7 @@ export function tooltipContent(h: NonNullable<Hover>, table: Table, state: Scatt
   const m = state.model!;
   if (h.kind === 'point') {
     const i = h.row;
-    const label = table.labelColumn ? table.byId.get(table.labelColumn) : undefined;
+    const label = table.idColumn ? table.byId.get(table.idColumn) : undefined;
     const rows: TooltipRow[] = [
       {label: m.xCol.label, value: cellText(m.xCol, i, formatterFor(m.xCol))},
       {label: m.yCol.label, value: cellText(m.yCol, i, formatterFor(m.yCol))},
@@ -22,7 +22,12 @@ export function tooltipContent(h: NonNullable<Hover>, table: Table, state: Scatt
     if (m.sizeCol) rows.push({label: m.sizeCol.label, value: cellText(m.sizeCol, i, formatterFor(m.sizeCol))});
     if (state.facetLabel && r.e.facet !== r.e.color) rows.push({label: state.facetLabel, value: state.facets[h.panel]?.title ?? '—'});
     if (state.clusters) { const l = state.clusters.labels[i]; rows.push({label: 'Cluster', value: l >= 0 ? `C${l + 1} (${formatCount(state.clusters.clusters[l].size)} points)` : 'Noise', swatch: state.fills[i]}); }
-    return {title: label ? cellText(label, i, formatNumber) : `Row ${formatCount(i + 1)}`, rows};
+    let footer: string | undefined;
+    if (h.linked.length) {
+      const where = state.facetLabel ? h.linked.map(r => state.facets[state.rowPanel[r]]?.title).filter(Boolean).join(', ') : '';
+      footer = state.facetLabel ? `Also in ${where} (ringed)` : `${h.linked.length} more row${h.linked.length > 1 ? 's' : ''} of this ${state.ids?.label.toLowerCase() ?? 'item'} (ringed)`;
+    }
+    return {title: label ? cellText(label, i, formatNumber) : `Row ${formatCount(i + 1)}`, rows, footer};
   }
   // Hexagon: count, share, and the data range it covers (inverted from its pixel extent at this zoom).
   const {bin, k} = h;

@@ -87,13 +87,14 @@ function Explorer({table, entry, s, setS}: {table: Table; entry: DatasetEntry; s
       </aside>
       <main>
         <section className="chart-card">
+          {/* Docked over the heading (not the plot), sticky while scrolling facet grids. */}
+          <div className="tooltip-dock">{tip && <Tooltip title={tip.title} rows={tip.rows} footer={tip.footer} />}</div>
           <div className="chart-heading">
             <div><h2>{title}</h2><p>{subtitle}</p></div>
             <span>{entry.title}</span>
           </div>
           <div className="chart-host" ref={hostRef} style={{height}}>
             <ScatterplotView width={width} state={state} resolved={r} highlight={highlight} resetKey={resetKey} hover={hover} onHover={onHover} onDensity={onDensity} />
-            {tip && hover && <Tooltip x={hover.x} y={hover.y} hostWidth={width} hostHeight={height} title={tip.title} rows={tip.rows} footer={tip.footer} />}
           </div>
           <ScatterLegends state={state} r={r} selected={selected} onSelect={setSelected} maxCount={maxCount} />
           <p className="chart-hint">Hover for values · Scroll to zoom, drag to pan, double-click to reset{e.facet ? ' (all panels together)' : ''} · Click legend entries to highlight them</p>

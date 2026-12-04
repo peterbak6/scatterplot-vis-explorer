@@ -40,8 +40,11 @@ export interface Table {
   rowCount: number;
   columns: Column[];
   byId: Map<string, Column>;
-  /** Column used to name a row in tooltips, if any. */
-  labelColumn?: string;
+  /**
+   * Identity column (e.g. institution, patient id): names a row in tooltips and links rows that
+   * describe the same item (the same university in two years). Not offered as an encoding.
+   */
+  idColumn?: string;
 }
 
 /** Optional per-column metadata supplied by the dataset description. */

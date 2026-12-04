@@ -2,16 +2,17 @@ import type {ReactNode} from 'react';
 
 export interface TooltipRow { label: string; value: string; swatch?: string }
 
-/** Positioned inside the chart host; flips to stay within it. */
-export function Tooltip({x, y, hostWidth, hostHeight, title, rows, footer}: {x: number; y: number; hostWidth: number; hostHeight: number; title: string; rows: TooltipRow[]; footer?: ReactNode}) {
-  const W = 250, flipX = x + 16 + W > hostWidth, flipY = y + 16 + 40 + rows.length * 20 > hostHeight;
+/**
+ * Docked tooltip: always at the top centre of the chart (no jumping with the pointer).
+ * Render it inside a `.tooltip-dock`, which sticks to the top of the scrolling view.
+ */
+export function Tooltip({title, rows, footer}: {title: string; rows: TooltipRow[]; footer?: ReactNode}) {
   return (
-    <div className="tooltip" role="status" style={{left: flipX ? x - 16 - W : x + 16, top: flipY ? undefined : y + 12, bottom: flipY ? hostHeight - y + 12 : undefined, width: W}}>
-      <strong>{title}</strong>
+    <div className="tooltip docked" role="status" aria-live="polite">
+      <div className="tooltip-head"><strong>{title}</strong>{footer && <small>{footer}</small>}</div>
       <dl>
         {rows.map(r => <div key={r.label}><dt>{r.swatch && <i style={{background: r.swatch}} />}{r.label}</dt><dd>{r.value}</dd></div>)}
       </dl>
-      {footer && <small>{footer}</small>}
     </div>
   );
 }

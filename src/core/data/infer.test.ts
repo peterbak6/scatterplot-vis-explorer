@@ -26,7 +26,7 @@ test('metadata overrides kind, label and hides columns', () => {
   const t = inferTable([{id: '7', zip: '84105', v: '2'}], {zip: {kind: 'categorical'}, id: {hidden: true}, v: {label: 'Value', unit: 'kg'}}, 'id');
   assert.equal(t.byId.get('zip')!.kind, 'categorical');
   assert.equal(t.byId.get('v')!.label, 'Value');
-  assert.equal(t.labelColumn, 'id');
+  assert.equal(t.idColumn, 'id');
   assert.equal(cellText(t.byId.get('v')!, 0, String), '2 kg');
 });
 
@@ -39,4 +39,14 @@ test('parses csv and json', () => {
   assert.equal(parseRecords('a,b\n1,2\n3,4').length, 2);
   assert.equal(parseRecords('[{"a":1}]', 'json')[0].a, 1);
   assert.equal(parseRecords('{"rows":[{"a":1},{"a":2}]}', 'json').length, 2);
+});
+
+test('identity index links rows of the same item', async () => {
+  const {idIndex, sameItem} = await import('./identity.ts');
+  const t = inferTable([{n: 'MIT', y: '2014'}, {n: 'ETH', y: '2014'}, {n: 'MIT', y: '2015'}, {n: '', y: '2015'}], {n: {hidden: true}}, 'n');
+  const ix = idIndex(t)!;
+  assert.deepEqual(sameItem(ix, 0), [2]);
+  assert.deepEqual(sameItem(ix, 1), []);
+  assert.deepEqual(sameItem(ix, 3), []);
+  assert.equal(idIndex(inferTable([{a: '1'}])), null);
 });

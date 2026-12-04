@@ -13,8 +13,8 @@ export interface DatasetEntry {
   attribution?: string;
   license?: string;
   note?: string;
-  /** Column naming each row in tooltips. */
-  label?: string;
+  /** Identity column: names each row and links rows of the same item across panels. */
+  idColumn?: string;
   columns?: Record<string, ColumnMeta>;
   /** Suggested starting encodings, keyed by chart then channel. */
   defaults?: Record<string, Record<string, string | null>>;

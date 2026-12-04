@@ -27,5 +27,5 @@ export async function loadDataset(entry: DatasetEntry): Promise<Table> {
   const res = await fetch(`${base()}data/${entry.file}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const records = parseRecords(await res.text(), entry.format ?? (entry.file.endsWith('.json') ? 'json' : entry.file.endsWith('.tsv') ? 'tsv' : 'csv'));
-  return inferTable(records, entry.columns, entry.label);
+  return inferTable(records, entry.columns, entry.idColumn);
 }

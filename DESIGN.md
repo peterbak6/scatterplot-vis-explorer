@@ -20,7 +20,8 @@
 - **Points** — canvas circles; radius and opacity sliders.
 - **Heatmap** — screen-space hexagons (radius in px) coloured by count (linear / √ / log). The grid is fixed to the data while panning and keeps its on-screen size while zooming, so zooming in reveals finer structure.
 - **Clusters** — DBSCAN with ε in pixels at 1× zoom and a minimum number of points (incl. the point itself). Points are coloured by cluster id from a fixed set of 16 hues (no palette choice: cluster numbers carry no meaning), repeating when there are more clusters; noise is muted; clusters of ≥ 1 % of points are outlined by their convex hull and labelled.
-- **Interaction** — scroll / pinch to zoom, drag to pan, double-click or "Reset zoom" to reset. Hover shows the row (label column, x, y, color, size, cluster) or the hexagon (count, share, covered range). Clicking a legend entry highlights it and mutes the rest.
+- **Interaction** — scroll / pinch to zoom, drag to pan, double-click or "Reset zoom" to reset. Hover shows the row (id, x, y, color, size, facet, cluster) or the hexagon (count, share, covered range) in a tooltip **docked at the top centre** of the chart (it stays visible while scrolling facet grids and never jumps with the pointer). Legend entries are multi-select highlights.
+- **Identity linking** — each dataset declares an id column (institution, patient id). Hovering a point rings every other row of the same item with a dashed accent ring: the same university in the other year's panel, or its second point in an unfaceted chart. The tooltip says where else it appears.
 
 ## Deliberately absent (for now)
 Brushing / selection, linked views, regression lines, marginal distributions, export.

@@ -30,7 +30,7 @@ export function columnReason(def: ChannelDef, col: Column): string {
 }
 
 export function channelChoices(table: Table, def: ChannelDef): ChannelChoice[] {
-  return table.columns.filter(c => c.id !== table.labelColumn).map(c => ({id: c.id, label: c.label, reason: columnReason(def, c)}));
+  return table.columns.filter(c => c.id !== table.idColumn).map(c => ({id: c.id, label: c.label, reason: columnReason(def, c)}));
 }
 
 /**
@@ -41,7 +41,7 @@ export function resolveChannel(table: Table, def: ChannelDef, requested: string 
   const fits = (id: string | null | undefined) => {
     if (!id) return false;
     const col = table.byId.get(id);
-    return !!col && id !== table.labelColumn && !columnReason(def, col);
+    return !!col && id !== table.idColumn && !columnReason(def, col);
   };
   if (requested === null && def.optional) return null;
   if (fits(requested)) return requested!;

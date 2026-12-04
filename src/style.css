@@ -135,3 +135,14 @@ aside fieldset>.measure-select+fieldset{margin-top:6px}
 .legend-clear{margin-left:10px;border:1px solid var(--accent);background:#fceee7;color:var(--accent);border-radius:12px;padding:2px 9px;font-size:10px;font-weight:600}
 .legend-clear:hover{background:#fff}
 .legend-help{margin-left:10px;font-size:10px}
+.tooltip-dock{position:sticky;top:8px;height:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;pointer-events:none;overflow:visible}
+.tooltip.docked{position:relative;left:auto;top:auto;width:auto;height:max-content;flex:none;min-width:240px;max-width:min(460px,90%);flex-direction:column;box-shadow:0 4px 18px #44332218}
+.hover-ring.linked{stroke:var(--accent);stroke-width:1.8;stroke-dasharray:3 2}
+/* clip (not hidden): hidden creates a scroll container, which would stop the sticky tooltip dock. */
+.chart-card,.chart-host{overflow:clip}
+/* Compact docked tooltip: sits over the chart heading, values in two columns. */
+.tooltip-dock{top:6px}
+.tooltip.docked{top:6px;padding:9px 14px;gap:4px;max-width:min(560px,92%);min-width:300px}
+.tooltip.docked .tooltip-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.tooltip.docked .tooltip-head small{white-space:nowrap}
+.tooltip.docked dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 22px}

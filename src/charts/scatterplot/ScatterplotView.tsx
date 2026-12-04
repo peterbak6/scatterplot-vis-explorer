@@ -1,6 +1,7 @@
 import * as d3 from 'd3';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {fitCanvas, frameScheduler} from '../../core/render/canvas.ts';
+import {sameItem} from '../../core/data/identity.ts';
 import {drawLayers} from '../../core/render/layers.ts';
 import {formatNumber, formatterFor} from '../../core/encoding/format.ts';
 import {sequentialPalette} from '../../core/encoding/palettes.ts';
@@ -12,7 +13,7 @@ import {pointsLayer} from './layers/points.ts';
 import type {Resolved} from './spec.ts';
 import type {ScatterState} from './useScatter.ts';
 
-export type Hover = {kind: 'point'; row: number; panel: number; x: number; y: number} | {kind: 'bin'; bin: HexBin; panel: number; x: number; y: number; k: number} | null;
+export type Hover = {kind: 'point'; row: number; panel: number; x: number; y: number; linked: number[]} | {kind: 'bin'; bin: HexBin; panel: number; x: number; y: number; k: number} | null;
 
 /** Screen-space d3 scale covering only the visible part of the plot under the current zoom. */
 function zoomedScale(unit: d3.ScaleContinuousNumeric<number, number>, start: number, length: number, k: number, t: number, flip: boolean) {
@@ -179,14 +180,22 @@ export function ScatterplotView({width, state, resolved, highlight, resetKey, on
     }
     const px = (mx - p.left - tx) / k, py = (my - p.top - ty) / k;
     const row = quadtrees[pi]?.find(px, py, (10 + (model!.sizeCol ? e.maxRadius : e.pointRadius)) / k);
-    onHover(row != null ? {kind: 'point', row, panel: pi, x: mx, y: my} : null);
+    // Same item (same id) elsewhere: other panels when faceted, or other rows in the same chart.
+    const linked = row != null ? sameItem(state.ids, row).filter(r => state.rowPanel[r] >= 0) : [];
+    onHover(row != null ? {kind: 'point', row, panel: pi, x: mx, y: my, linked} : null);
   };
 
   const {k, x: tx, y: ty} = transform.current;
   let marker: React.ReactNode = null;
   if (hover?.kind === 'point' && model && panels[hover.panel]) {
-    const p = panels[hover.panel];
-    marker = <circle className="hover-ring" cx={p.left + tx + k * bx[hover.row]} cy={p.top + ty + k * by[hover.row]} r={model.radius[hover.row] + 3} />;
+    const ring = (r: number, cls: string) => {
+      const q = panels[state.rowPanel[r]];
+      if (!q) return null;
+      const cx = q.left + tx + k * bx[r], cy = q.top + ty + k * by[r];
+      if (cx < q.left || cx > q.left + q.width || cy < q.top || cy > q.top + q.height) return null;
+      return <circle key={`${cls}${r}`} className={cls} cx={cx} cy={cy} r={model.radius[r] + 3} />;
+    };
+    marker = <>{hover.linked.map(r => ring(r, 'hover-ring linked'))}{ring(hover.row, 'hover-ring')}</>;
   } else if (hover?.kind === 'bin' && panels[hover.panel]) {
     const p = panels[hover.panel];
     const pts = hexCorners(e.hexRadius).map(([dx, dy]) => `${p.left + tx + hover.bin.x + dx},${p.top + ty + hover.bin.y + dy}`).join(' ');

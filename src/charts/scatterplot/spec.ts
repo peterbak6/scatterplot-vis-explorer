@@ -62,7 +62,7 @@ export interface Resolved {
 /** First categorical column with a useful number of groups; low-cardinality numbers only as a last resort. */
 function autoColor(table: Table, avoid: (string | null)[]): string | null {
   const fits = (c: Table['columns'][number]) => {
-    if (c.id === table.labelColumn || avoid.includes(c.id)) return false;
+    if (c.id === table.idColumn || avoid.includes(c.id)) return false;
     const v = categoryView(c);
     return !!v && v.categories.length >= 2 && v.categories.length <= 12;
   };

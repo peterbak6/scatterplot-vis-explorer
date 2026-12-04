@@ -78,7 +78,7 @@ export function categoricalColumn(id: string, raw: ArrayLike<RawValue>, meta: Co
 }
 
 /** Builds a columnar table from row records, inferring each column's kind unless metadata states it. */
-export function inferTable(records: RawRecord[], meta: Record<string, ColumnMeta> = {}, labelColumn?: string): Table {
+export function inferTable(records: RawRecord[], meta: Record<string, ColumnMeta> = {}, idColumn?: string): Table {
   const rowCount = records.length;
   const ids: string[] = [];
   const seenIds = new Set<string>();
@@ -87,7 +87,7 @@ export function inferTable(records: RawRecord[], meta: Record<string, ColumnMeta
   const columns: Column[] = [];
   for (const id of ids) {
     const m = meta[id] ?? {};
-    if (m.hidden && id !== labelColumn) continue;
+    if (m.hidden && id !== idColumn) continue;
     const raw = records.map(r => r[id]);
     let kind = m.kind;
     if (!kind) {
@@ -103,7 +103,7 @@ export function inferTable(records: RawRecord[], meta: Record<string, ColumnMeta
       columns.push(categoricalColumn(id, raw, m));
     }
   }
-  return {rowCount, columns, byId: new Map(columns.map(c => [c.id, c])), labelColumn: labelColumn && seenIds.has(labelColumn) ? labelColumn : undefined};
+  return {rowCount, columns, byId: new Map(columns.map(c => [c.id, c])), idColumn: idColumn && seenIds.has(idColumn) ? idColumn : undefined};
 }
 
 /** Formats one cell for display (tooltips, tables). */

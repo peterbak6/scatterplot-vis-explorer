@@ -1,14 +1,13 @@
 [
   {
     "id": "cwur",
-    "title": "World university rankings · CWUR 2012–2015",
+    "title": "World university rankings · CWUR 2014–2015",
     "status": "ready",
     "file": "cwur.csv",
     "format": "csv",
-    "description": "Center for World University Rankings (CWUR): 2,200 university-years, 2012–2015. Rank columns: 1 = best",
+    "description": "Center for World University Rankings (CWUR): 1,000 universities per year, 2014 and 2015. Rank columns: 1 = best",
     "source": "Kaggle · World University Rankings (mylesoneill)",
-    "label": "institution",
-    "note": "Broad impact was not measured in 2012–2013 (200 rows missing). Lower rank = better on every rank column.",
+    "note": "2012–2013 editions (top 100 only, different methodology) are excluded. Lower rank = better on every rank column.",
     "columns": {
       "institution": {
         "hidden": true
@@ -70,7 +69,8 @@
         "color": "year"
       }
     },
-    "sourceUrl": "https://www.kaggle.com/datasets/mylesoneill/world-university-rankings"
+    "sourceUrl": "https://www.kaggle.com/datasets/mylesoneill/world-university-rankings",
+    "idColumn": "institution"
   },
   {
     "id": "patients",
@@ -80,7 +80,6 @@
     "format": "csv",
     "description": "Global patient health and lifestyle risk dataset: 10,000 patients, 22 countries, 2010–2024",
     "source": "Kaggle · Global Patient Health Lifestyle Risk (strsheraz)",
-    "label": "patient_id",
     "columns": {
       "patient_id": {
         "hidden": true
@@ -225,6 +224,7 @@
         "color": "smoking_status"
       }
     },
-    "sourceUrl": "https://www.kaggle.com/datasets/strsheraz/global-patient-health-lifestyle-risk"
+    "sourceUrl": "https://www.kaggle.com/datasets/strsheraz/global-patient-health-lifestyle-risk",
+    "idColumn": "patient_id"
   }
 ]

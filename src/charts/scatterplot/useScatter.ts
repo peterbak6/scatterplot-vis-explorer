@@ -3,6 +3,7 @@ import {useMemo} from 'react';
 import {categoryView} from '../../core/encoding/categories.ts';
 import {CLUSTER_COLORS, MUTED} from '../../core/encoding/palettes.ts';
 import type {Table} from '../../core/data/types.ts';
+import {idIndex, type IdIndex} from '../../core/data/identity.ts';
 import {dbscan} from './analytics/dbscan.ts';
 import {facetLayout, facetRows, mergeClusters, type Facet, type FacetedClusters, type FacetLayout} from './analytics/facets.ts';
 import {basePositions, buildModel, rowFills, type ScatterModel} from './model.ts';
@@ -22,6 +23,9 @@ export interface ScatterState {
   fills: string[];
   clusterColors: readonly string[];
   groups: Int32Array | null;
+  /** Identity index (same item in several rows) and the panel each plotted row is drawn in (-1 = not plotted). */
+  ids: IdIndex | null;
+  rowPanel: Int32Array;
 }
 
 /** Height of the single (unfaceted) chart for a given width. */
@@ -58,5 +62,11 @@ export function useScatter(table: Table, r: Resolved, width: number): ScatterSta
   const fills = useMemo(() => (model ? rowFills(model, e.colorSource === 'cluster' ? 'cluster' : e.colorSource === 'column' ? 'column' : 'none', clusters?.labels ?? null, clusterColors, MUTED) : []), [model, e.colorSource, clusters, clusterColors]);
   // Group per row for legend highlighting (category code or cluster id; colours may repeat, groups do not).
   const groups = useMemo(() => (e.colorSource === 'cluster' ? clusters?.labels ?? null : e.colorSource === 'column' ? model?.color?.col.codes ?? null : null), [e.colorSource, clusters, model]);
-  return {model, facets, layout, facetLabel: facetView ? facetCol!.label : null, bx, by, clusters, hulls, fills, clusterColors, groups};
+  const ids = useMemo(() => idIndex(table), [table]);
+  const rowPanel = useMemo(() => {
+    const rp = new Int32Array(table.rowCount).fill(-1);
+    facets.forEach((f, p) => { for (const r of f.rows) rp[r] = p; });
+    return rp;
+  }, [facets, table.rowCount]);
+  return {ids, rowPanel, model, facets, layout, facetLabel: facetView ? facetCol!.label : null, bx, by, clusters, hulls, fills, clusterColors, groups};
 }
