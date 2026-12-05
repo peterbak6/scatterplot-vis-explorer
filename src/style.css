@@ -146,3 +146,12 @@ aside fieldset>.measure-select+fieldset{margin-top:6px}
 .tooltip.docked .tooltip-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
 .tooltip.docked .tooltip-head small{white-space:nowrap}
 .tooltip.docked dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 22px}
+.fits line{stroke:#373335;stroke-width:1.6;stroke-dasharray:6 3;pointer-events:none}
+.chart-host svg .fits text{font-size:11px;font-weight:600;fill:#373335;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+/* Help on enabled choices (e.g. when to use Pearson vs Spearman). */
+.choice[data-help]::after{content:attr(data-help);display:none;position:absolute;z-index:20;left:0;bottom:calc(100% + 9px);width:250px;padding:10px 12px;border-radius:6px;background:#373335;color:white;font-size:12px;line-height:1.5;font-weight:400;box-shadow:0 3px 12px #0002;pointer-events:none}
+.choice[data-help]:hover::after{display:block}
+/* Help boxes span the whole button row so they stay inside the narrow panel. */
+aside .segments{position:relative}
+.choice[data-help]{position:static}
+.choice[data-help]::after{left:0;right:0;width:auto}

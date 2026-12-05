@@ -12,6 +12,7 @@ src/
                 scales.ts    unit scales (data → [0,1]), categorical colour with "Other", area-proportional size
                 palettes.ts  categorical + sequential palettes
                 format.ts    number formatting
+    analytics/  correlation.ts Pearson, Spearman (average ranks for ties), least-squares line
     render/     canvas.ts    DPR-aware canvas, rAF redraw coalescing
                 layers.ts    Layer<F> interface: one visual concern per layer, drawn in order
     ui/                      Choice / Group / ColumnSelect / Slider / Palettes, legends, tooltip, schematics

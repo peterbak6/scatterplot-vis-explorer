@@ -2,6 +2,7 @@ import * as d3 from 'd3';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {fitCanvas, frameScheduler} from '../../core/render/canvas.ts';
 import {sameItem} from '../../core/data/identity.ts';
+import {clipSegment, fitLabel} from './fitLine.ts';
 import {drawLayers} from '../../core/render/layers.ts';
 import {formatNumber, formatterFor} from '../../core/encoding/format.ts';
 import {sequentialPalette} from '../../core/encoding/palettes.ts';
@@ -66,7 +67,7 @@ export function ScatterplotView({width, state, resolved, highlight, resetKey, on
   const {plotWidth: pw, plotHeight: ph, panels} = layout;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const axesRef = useRef<SVGGElement>(null), gridRef = useRef<SVGGElement>(null);
+  const axesRef = useRef<SVGGElement>(null), gridRef = useRef<SVGGElement>(null), fitRef = useRef<SVGGElement>(null);
   const transform = useRef(d3.zoomIdentity);
   const [zoomed, setZoomed] = useState(false);
   const hexCache = useRef<{k: number; grids: HexGrid[]; max: number} | null>(null);
@@ -110,6 +111,40 @@ export function ScatterplotView({width, state, resolved, highlight, resetKey, on
       });
   }, [model, panels, pw, ph, layout.cols, e.xScale, e.yScale]);
 
+  // Least-squares line per panel, drawn in plotted units (straight on screen, also on log axes),
+  // clipped to the panel, labelled along the line with its formula and r².
+  const drawFits = useCallback((k: number, tx: number, ty: number) => {
+    const g = d3.select(fitRef.current!);
+    const fits = state.fits;
+    if (!model || !fits) { g.selectAll('*').remove(); return; }
+    const xs0 = zoomedScale(model.xUnit, 0, pw, k, tx, false), ys0 = zoomedScale(model.yUnit, 0, ph, k, ty, true);
+    const xLog = e.xScale === 'log', yLog = e.yScale === 'log';
+    const tOf = (v: number, log: boolean) => (log ? Math.log10(v) : v), vOf = (t: number, log: boolean) => (log ? 10 ** t : t);
+    const data = panels.map((p, i) => {
+      const f = fits[i];
+      if (!f) return {p, i, seg: null as null | number[], label: ''};
+      const yAt = (sx: number) => ys0(vOf(f.slope * tOf(xs0.invert(sx), xLog) + f.intercept, yLog));
+      // Endpoints well outside the panel, then clip to it.
+      const raw = [-pw, yAt(-pw), 2 * pw, yAt(2 * pw)] as [number, number, number, number];
+      const seg = raw.every(Number.isFinite) ? clipSegment(raw, pw, ph) : null;
+      return {p, i, seg, label: fitLabel(f, xLog, yLog)};
+    });
+    const items = g.selectAll<SVGGElement, typeof data[number]>('g.fit').data(data).join(enter => { const n = enter.append('g').attr('class', 'fit'); n.append('line'); n.append('text'); return n; })
+      .attr('transform', d => `translate(${d.p.left},${d.p.top})`)
+      .style('display', d => (d.seg ? null : 'none'));
+    items.select('line').attr('x1', d => d.seg?.[0] ?? 0).attr('y1', d => d.seg?.[1] ?? 0).attr('x2', d => d.seg?.[2] ?? 0).attr('y2', d => d.seg?.[3] ?? 0);
+    items.select<SVGTextElement>('text').text(d => d.label).each(function (d) {
+      if (!d.seg) return;
+      const [x1, y1, x2, y2] = d.seg;
+      const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+      const w = this.getComputedTextLength();
+      // Centred near the far end of the visible segment, kept inside the panel.
+      const len = Math.hypot(x2 - x1, y2 - y1), t = len > 0 ? Math.min(0.97, Math.max(0.5, 1 - (w / 2 + 8) / len)) : 0.5;
+      const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t;
+      d3.select(this).attr('transform', `translate(${cx},${cy}) rotate(${angle})`).attr('text-anchor', 'middle').attr('dy', -6);
+    });
+  }, [model, state.fits, panels, pw, ph, e.xScale, e.yScale]);
+
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -128,8 +163,9 @@ export function ScatterplotView({width, state, resolved, highlight, resetKey, on
       drawLayers(ctx, layers, frame);
     });
     drawAxes(k, tx, ty);
+    drawFits(k, tx, ty);
     if (hex) onDensity(hex.max);
-  }, [width, height, model, facets, panels, bx, by, fills, e.opacity, e.display, e.densityPalette, e.countScale, groups, highlight, clusters, hulls, clusterColors, hexGrids, drawAxes, onDensity]);
+  }, [drawFits, width, height, model, facets, panels, bx, by, fills, e.opacity, e.display, e.densityPalette, e.countScale, groups, highlight, clusters, hulls, clusterColors, hexGrids, drawAxes, onDensity]);
 
   const drawRef = useRef(draw);
   drawRef.current = draw;
@@ -225,11 +261,12 @@ export function ScatterplotView({width, state, resolved, highlight, resetKey, on
           <text key={i} className="panel-title" x={panels[i].left} y={panels[i].top - 7}>{f.title} <tspan>{f.rows.length.toLocaleString('en')}</tspan></text>
         ))}
         <g ref={axesRef} />
+        <g ref={fitRef} className="fits" />
         <text className="axis-label" x={layout.panels[0] ? panels[0].left + (width - panels[0].left - 18) / 2 : 0} y={height - 8} textAnchor="middle">{xLabel}</text>
         <text className="axis-label" transform={`translate(16,${(panels[0]?.top ?? 0) + (gridBottom - (panels[0]?.top ?? 0)) / 2}) rotate(-90)`} textAnchor="middle">{yLabel}</text>
         {marker}
       </svg>
-      {zoomed && <button type="button" className="reset-zoom" onClick={() => resetZoom(true)}>Reset zoom</button>}
+      {zoomed && <button type="button" className="reset-zoom" title="Back to the full view (or double-click the chart)" onClick={() => resetZoom(true)}>Reset zoom</button>}
     </>
   );
 }

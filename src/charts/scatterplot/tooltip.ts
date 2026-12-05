@@ -61,6 +61,7 @@ export function describe(state: ScatterState, r: Resolved, table: Table): {title
     if (e.colorSource === 'cluster' && state.clusters) parts.push(`DBSCAN ε ${e.eps}px, min ${e.minPts}: ${state.clusters.clusters.length} clusters, ${formatCount(state.clusters.noiseCount)} noise`);
     if (m.sizeCol) parts.push(`size: ${m.sizeCol.label} (area)`);
   }
+  if (e.correlation !== 'off') parts.push(`${e.correlation === 'pearson' ? 'Pearson r' : 'Spearman ρ'} with least-squares line${state.facetLabel ? ' per panel' : ''}`);
   if (state.facetLabel) parts.push(`one panel per ${state.facetLabel} (${state.facets.length}), shared axes`);
   return {title: `${m.yCol.label} vs ${m.xCol.label}${state.facetLabel ? ` by ${state.facetLabel}` : ''}`, subtitle: parts.join(' · ')};
 }

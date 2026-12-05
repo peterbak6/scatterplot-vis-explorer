@@ -1,4 +1,5 @@
 import {channelChoices} from '../../core/encoding/channels.ts';
+import {METHOD_HELP} from '../../core/analytics/correlation.ts';
 import {ColumnSelect, Group, Palettes, Slider} from '../../core/ui/Controls.tsx';
 import type {Table} from '../../core/data/types.ts';
 import {CHANNELS, type Resolved, type ScatterSettings} from './spec.ts';
@@ -35,6 +36,12 @@ export function ScatterControls({table, r, set}: {table: Table; r: Resolved; set
       <div className="eyebrow">DISPLAY AS</div>
       <Group title="" cards items={[['points', 'Points'], ['heatmap', 'Heatmap'], ['clusters', 'Clusters']]} value={e.display} onChange={v => set('display', v)} />
       {e.display === 'points' && pointSliders}
+      {e.display === 'points' && <>
+        <div className="eyebrow">CORRELATION</div>
+        <Group title="" items={[['off', 'Off'], ['pearson', 'Pearson'], ['spearman', 'Spearman']]} value={e.correlation}
+          help={v => (v === 'off' ? '' : METHOD_HELP[v])} onChange={v => set('correlation', v)} />
+        {e.correlation !== 'off' && <span className="reason">Dashed line: least-squares fit{e.xScale === 'log' || e.yScale === 'log' ? ' in log units' : ''}{e.facet ? ', one per panel' : ''}. Hover the buttons for when to use which.</span>}
+      </>}
       {e.display === 'heatmap' && <>
         <Slider label="Hexagon radius" value={e.hexRadius} min={4} max={40} step={1} format={v => `${v}px`} onChange={v => set('hexRadius', v)} />
         <Group title="Count scale" items={[['linear', 'Linear'], ['sqrt', '√'], ['log', 'Log']]} value={e.countScale} onChange={v => set('countScale', v)} schematics />

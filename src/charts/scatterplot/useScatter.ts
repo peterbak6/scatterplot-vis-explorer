@@ -4,6 +4,7 @@ import {categoryView} from '../../core/encoding/categories.ts';
 import {CLUSTER_COLORS, MUTED} from '../../core/encoding/palettes.ts';
 import type {Table} from '../../core/data/types.ts';
 import {idIndex, type IdIndex} from '../../core/data/identity.ts';
+import {correlate, type Fit} from '../../core/analytics/correlation.ts';
 import {dbscan} from './analytics/dbscan.ts';
 import {facetLayout, facetRows, mergeClusters, type Facet, type FacetedClusters, type FacetLayout} from './analytics/facets.ts';
 import {basePositions, buildModel, rowFills, type ScatterModel} from './model.ts';
@@ -26,6 +27,8 @@ export interface ScatterState {
   /** Identity index (same item in several rows) and the panel each plotted row is drawn in (-1 = not plotted). */
   ids: IdIndex | null;
   rowPanel: Int32Array;
+  /** Correlation + least-squares line per panel (one panel when not faceted). */
+  fits: (Fit | null)[] | null;
 }
 
 /** Height of the single (unfaceted) chart for a given width. */
@@ -68,5 +71,13 @@ export function useScatter(table: Table, r: Resolved, width: number): ScatterSta
     facets.forEach((f, p) => { for (const r of f.rows) rp[r] = p; });
     return rp;
   }, [facets, table.rowCount]);
-  return {ids, rowPanel, model, facets, layout, facetLabel: facetView ? facetCol!.label : null, bx, by, clusters, hulls, fills, clusterColors, groups};
+  // Fit in the plotted units: log10 of the values on a log axis (Spearman is unaffected by it).
+  const fits = useMemo(() => {
+    if (!model || e.correlation === 'off') return null;
+    const t = (v: Float64Array, log: boolean) => (log ? v.map(Math.log10) : v);
+    const tx = t(model.xCol.values, e.xScale === 'log'), ty = t(model.yCol.values, e.yScale === 'log');
+    // One fit per panel; without facets there is a single panel holding all rows.
+    return facets.map(fc => correlate(e.correlation as 'pearson' | 'spearman', tx, ty, fc.rows));
+  }, [model, facets, e.correlation, e.xScale, e.yScale]);
+  return {fits, ids, rowPanel, model, facets, layout, facetLabel: facetView ? facetCol!.label : null, bx, by, clusters, hulls, fills, clusterColors, groups};
 }

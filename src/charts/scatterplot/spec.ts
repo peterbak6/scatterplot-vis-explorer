@@ -1,3 +1,4 @@
+import type {CorrelationMethod} from '../../core/analytics/correlation.ts';
 import {resolveChannel, type ChannelDef} from '../../core/encoding/channels.ts';
 import {categoryView} from '../../core/encoding/categories.ts';
 import {logReason, sizeReason, type ScaleType} from '../../core/encoding/scales.ts';
@@ -43,11 +44,13 @@ export interface ScatterSettings {
   minPts: number;
   palette: string;
   densityPalette: string;
+  /** Correlation coefficient and least-squares line (Points only): one per panel, or one overall without facets. */
+  correlation: 'off' | CorrelationMethod;
 }
 
 export const DEFAULT_SETTINGS: ScatterSettings = {
   xScale: 'linear', yScale: 'linear', display: 'points', pointRadius: 3, maxRadius: 14, opacity: 0.7,
-  hexRadius: 12, countScale: 'sqrt', eps: 12, minPts: 12, palette: 'dark2', densityPalette: 'oranges',
+  hexRadius: 12, countScale: 'sqrt', eps: 12, minPts: 12, palette: 'dark2', densityPalette: 'oranges', correlation: 'off',
 };
 
 /** How marks get their colour after all rules are applied. */
@@ -97,7 +100,9 @@ export function resolve(table: Table, s: ScatterSettings, hints: Partial<Record<
     why.set('color:', 'Points are coloured by cluster. Display as Points to colour by a column.');
     colorSource = 'cluster';
   }
+  // Correlation is offered for Points only (the section is hidden otherwise).
+  const correlation = s.display === 'points' ? s.correlation : 'off';
   if (colorSource !== 'column') why.set('palette:', why.get('color:') || 'Choose a Color column to use a palette.');
 
-  return {e: {...s, x, y, color, size, facet, xScale, yScale, colorSource}, why};
+  return {e: {...s, x, y, color, size, facet, xScale, yScale, colorSource, correlation}, why};
 }

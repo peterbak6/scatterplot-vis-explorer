@@ -2,21 +2,22 @@ import type {ReactNode} from 'react';
 import type {ChannelChoice} from '../encoding/channels.ts';
 import {CATEGORICAL_PALETTES, SEQUENTIAL_PALETTES} from '../encoding/palettes.ts';
 import {Mini} from './Mini.tsx';
+import {OPTION_TITLES} from './titles.ts';
 
 /** Choice button; disabled choices stay discoverable and explain how to enable them. */
-export function Choice({label, active, hint = '', onClick, children}: {label: string; active: boolean; hint?: string; onClick: () => void; children?: ReactNode}) {
+export function Choice({label, active, hint = '', help = '', title, onClick, children}: {label: string; active: boolean; hint?: string; help?: string; title?: string; onClick: () => void; children?: ReactNode}) {
   const disabled = !!hint;
   return (
-    <span className="choice" data-hint={disabled ? hint : undefined} tabIndex={disabled ? 0 : undefined} aria-label={disabled ? `${label}. ${hint}` : undefined}>
-      <button type="button" disabled={disabled} aria-pressed={active} className={active ? 'active' : ''} onClick={onClick}>
+    <span className="choice" data-hint={disabled ? hint : undefined} data-help={!disabled && help ? help : undefined} tabIndex={disabled ? 0 : undefined} aria-label={disabled ? `${label}. ${hint}` : undefined}>
+      <button type="button" disabled={disabled} aria-pressed={active} className={active ? 'active' : ''} onClick={onClick} title={!disabled && !help ? title ?? label : undefined}>
         {children}<span>{label}</span>
       </button>
     </span>
   );
 }
 
-export function Group<T extends string | number>({title, items, value, reason = () => '', onChange, cards = false, schematics = false, note}: {
-  title: string; items: [T, string][]; value: T; reason?: (v: T) => string; onChange: (v: T) => void; cards?: boolean; schematics?: boolean; note?: string;
+export function Group<T extends string | number>({title, items, value, reason = () => '', help = () => '', titles = {}, onChange, cards = false, schematics = false, note}: {
+  title: string; items: [T, string][]; value: T; reason?: (v: T) => string; help?: (v: T) => string; titles?: Partial<Record<string, string>>; onChange: (v: T) => void; cards?: boolean; schematics?: boolean; note?: string;
 }) {
   const allOff = items.every(([v]) => reason(v));
   return (
@@ -24,7 +25,7 @@ export function Group<T extends string | number>({title, items, value, reason = 
       {title && <legend>{title}</legend>}
       <div className={cards ? 'cards' : 'segments'}>
         {items.map(([v, label]) => (
-          <Choice key={String(v)} label={label} active={value === v && !reason(v)} hint={reason(v)} onClick={() => onChange(v)}>
+          <Choice key={String(v)} label={label} active={value === v && !reason(v)} hint={reason(v)} help={help(v)} title={titles[String(v)] ?? OPTION_TITLES[String(v)] ?? label} onClick={() => onChange(v)}>
             {(cards || schematics) && <Mini kind={String(v)} compact={!cards} />}
           </Choice>
         ))}
@@ -69,7 +70,7 @@ export function Palettes({kind, value, onChange, disabled = ''}: {kind: 'categor
     <div className="palettes" role="group" aria-label="Palette">
       {list.map(p => (
         <span key={p.id} className="choice" data-hint={disabled || undefined} tabIndex={disabled ? 0 : undefined}>
-          <button type="button" className={`swatch ${value === p.id && !disabled ? 'active' : ''}`} disabled={!!disabled} aria-pressed={value === p.id} aria-label={p.label} title={disabled ? undefined : p.label} onClick={() => onChange(p.id)}>
+          <button type="button" className={`swatch ${value === p.id && !disabled ? 'active' : ''}`} disabled={!!disabled} aria-pressed={value === p.id} aria-label={p.label} title={disabled ? undefined : `${p.label} palette`} onClick={() => onChange(p.id)}>
             <i style={{background: p.steps
               ? `linear-gradient(90deg,${p.stops.map((c, i) => `${c} ${(i / p.stops.length) * 100}% ${((i + 1) / p.stops.length) * 100}%`).join(',')})`
               : `linear-gradient(90deg,${p.stops.join(',')})`}} />

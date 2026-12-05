@@ -21,21 +21,21 @@ export function CategoryLegend({title, entries, missing = 0, selected = EMPTY, o
       <div className="legend-title">
         {title} <span className="quiet">{note ?? `${entries.length} groups`}</span>
         {onChange && (any
-          ? <button type="button" className="legend-clear" onClick={() => onChange(EMPTY)}>{selected.size} selected · Clear</button>
+          ? <button type="button" className="legend-clear" title="Clear highlight" onClick={() => onChange(EMPTY)}>{selected.size} selected · Clear</button>
           : <span className="quiet legend-help">Click entries to highlight (multi-select)</span>)}
       </div>
       <div className="cat-legend" role="group" aria-label={`${title} highlight`}>
         {shown.map(c => {
           const on = selected.has(c.code);
           return (
-            <button type="button" key={c.code} aria-pressed={onChange ? on : undefined} className={!any ? '' : on ? 'on' : 'off'}
+            <button type="button" key={c.code} aria-pressed={onChange ? on : undefined} className={!any ? '' : on ? 'on' : 'off'} title={onChange ? (on ? `Remove ${c.label} from highlight` : `Highlight ${c.label}`) : undefined}
               onClick={onChange ? () => onChange(toggle(selected, c.code, codes)) : undefined} disabled={!onChange}>
               <i style={{background: c.color}} />{c.label} <small>{formatCount(c.count)}</small>
             </button>
           );
         })}
         {missing > 0 && <span className="missing"><i />Missing <small>{formatCount(missing)}</small></span>}
-        {entries.length > collapseAt && <button type="button" className="more" onClick={() => setOpen(o => !o)}>{open ? 'Show fewer' : `+ ${entries.length - shown.length} more`}</button>}
+        {entries.length > collapseAt && <button type="button" className="more" title={open ? 'Show fewer entries' : 'Show all entries'} onClick={() => setOpen(o => !o)}>{open ? 'Show fewer' : `+ ${entries.length - shown.length} more`}</button>}
       </div>
     </div>
   );
